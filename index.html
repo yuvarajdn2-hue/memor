@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curved Carousel</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* MODAL */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      z-index: 10000;
+    }
+
+    .modal-content {
+      background: #0b0f14;
+      padding: 20px;
+      border-radius: 20px;
+      width: 300px;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+
+    .modal-content img {
+      width: 100%;
+      border-radius: 15px;
+      margin-bottom: 10px;
+    }
+
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- MAIN CONTAINER -->
+<div class="container">
+
+  <div class="arc" id="arc">
+    <img src="bus2.jpg" data-title="Bus">
+    <img src="yea.jpg" data-title="Yeah">
+    <img src="lol.jpg" data-title="LOL">
+    <img src="2.jpg" data-title="Photo 2">
+    <img src="selfie.jpg" data-title="Selfie">
+    <img src="trsr.jpg" data-title="Trip">
+
+    <img src="trash4.jpg" data-title="Trash">
+    <img src="pal.jpg" data-title="Friends">
+    <img src="3.jpg" data-title="Photo 3">
+    <img src="mmi.png" data-title="MMI">
+    <img src="selfie.jpg" data-title="Selfie 2">
+    <img src="cris.png" data-title="Crist">
+
+     <img src="trash1.jpg" data-title="Trash">
+    <img src="kolm2.jpg" data-title="Friends">
+    <img src="trash7.jpg" data-title="Photo 3">
+    <img src="dd.jpg" data-title="MMI">
+    <img src="ful.png" data-title="Selfie 2">
+    <img src="atl.jpg" data-title="Crist">
+    <img src="onm.jpg" data-title="Selfie 2">
+    <img src="cri2.jpg" data-title="Crist">
+
+  </div>
+
+  <!-- YOUR IMAGE -->
+  <img src="my pic.png" class="center-img">
+</div>
+
+<!-- ✅ MODAL (ADDED HERE) -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <span class="close" id="closeBtn">&times;</span>
+    <img id="modalImg" src="">
+    <p id="modalText"></p>
+  </div>
+</div>
+
+<script>
+const arc = document.getElementById("arc");
+const items = Array.from(arc.querySelectorAll("img"));
+
+let progress = 0;
+let isPaused = false; // pause when modal opens
+
+function animate() {
+  if (!isPaused) {
+    const total = items.length;
+
+    items.forEach((item, i) => {
+      const t = (i + progress) % total;
+      const ratio = t / total;
+
+      const x = (ratio - 0.5) * window.innerWidth * 1.5;
+
+      const curveHeight = 470;
+      const y = Math.cos((ratio - 0.5) * Math.PI) * curveHeight;
+
+      item.style.left = `calc(50% + ${x}px - 60px)`;
+      item.style.bottom = `${y}px`;
+
+      const scale = 0.6 + 0.6 * (y / curveHeight);
+      item.style.transform = `scale(${scale})`;
+      item.style.opacity = 0.4 + 0.6 * (y / curveHeight);
+
+      item.style.zIndex = Math.floor(scale * 10);
+    });
+
+    progress += 0.009;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+
+// ✅ MODAL LOGIC
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modalImg");
+const modalText = document.getElementById("modalText");
+const closeBtn = document.getElementById("closeBtn");
+
+// click on images
+items.forEach((img) => {
+  img.addEventListener("click", () => {
+    modal.style.display = "flex";
+    modalImg.src = img.src;
+    modalText.innerText = img.dataset.title || "Image";
+
+    isPaused = true; // pause carousel
+  });
+});
+
+// close button
+closeBtn.onclick = () => {
+  modal.style.display = "none";
+  isPaused = false;
+};
+
+// click outside
+modal.onclick = (e) => {
+  if (e.target === modal) {
+    modal.style.display = "none";
+    isPaused = false;
+  }
+};
+</script>
+
+</body>
+</html>
